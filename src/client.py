@@ -19,7 +19,7 @@ class APIClient:
         }
 
     def _request(self, method, path, params=None, json=None):
-        """Отправляет HTTP-запрос и возвращает JSON."""
+        """Отправляет HTTP-запрос."""
         response = requests.request(
             method,
             f"{self.base_url}{path}",
@@ -31,98 +31,142 @@ class APIClient:
         response.raise_for_status()
         return response.json()
 
+    # SESSION
+
+    def add_session(self, record):
+        """Создаёт пользовательский сеанс."""
+        return self._request(
+            "PUT",
+            f"/public/api/session/add/{record.uid}",
+            params={"locale": record.locale},
+        )
+
+    def query_session(self, uid):
+        """Получает пользовательский сеанс."""
+        return self._request(
+            "POST",
+            "/public/api/session/query",
+            params={"uid": uid},
+        )
+
+    def update_session(self, uid, changes):
+        """Обновляет пользовательский сеанс."""
+        return self._request(
+            "POST",
+            "/public/api/session/update",
+            params={"uid": uid, **changes},
+        )
+
+    def prune_session(self, uid):
+        """Удаляет пользовательский сеанс."""
+        return self._request(
+            "POST",
+            "/public/api/session/prune",
+            json={"uid": uid},
+        )
+
+    # PROMPT
+
+    def add_prompt(self, record):
+        """Создаёт запрос на преобразование."""
+        return self._request(
+            "PUT",
+            f"/public/api/prompt/add/{record.uid}",
+            params={
+                "session": record.session,
+                "parameter": record.parameter,
+                "test_mode": "1",
+            },
+        )
+
+    def query_prompt(self, session_uid):
+        """Получает запросы указанного сеанса."""
+        return self._request(
+            "POST",
+            f"/public/api/prompt/query/{session_uid}",
+        )
+
+    def update_prompt(self, uid, changes):
+        """Обновляет запрос на преобразование."""
+        return self._request(
+            "POST",
+            "/public/api/prompt/update",
+            params={"uid": uid, **changes},
+        )
+
+    def prune_prompt(self, uid):
+        """Удаляет запрос на преобразование."""
+        return self._request(
+            "POST",
+            "/public/api/prompt/prune",
+            json={"uid": uid},
+        )
+
+    # FEEDBACK
+
+    def query_feedback(self, prompt_uid):
+        """Получает результаты обработки запроса."""
+        return self._request(
+            "POST",
+            f"/public/api/feedback/query/{prompt_uid}",
+        )
+
+    # REPORT
+
+    def query_report(self):
+        """Получает общий отчёт."""
+        return self._request(
+            "POST",
+            "/public/api/report/query",
+        )
+
+    # ОБЩИЕ МЕТОДЫ СОВМЕСТИМОСТИ С STORAGE
+
     def add(self, entity, record):
-        """Добавляет запись через HTTP API."""
+        """Добавляет запись соответствующей сущности."""
         if not is_dataclass(record):
             raise TypeError("record должен быть dataclass")
 
         if entity == "session":
-            return self._request(
-                "PUT",
-                f"/public/api/session/add/{record.uid}",
-                params={"locale": record.locale},
-            )
+            return self.add_session(record)
 
         if entity == "prompt":
-            return self._request(
-                "PUT",
-                f"/public/api/prompt/add/{record.uid}",
-                params={
-                    "session": record.session,
-                    "parameter": record.parameter,
-                    "test_mode": "1",
-                },
-            )
+            return self.add_prompt(record)
 
-        raise ValueError(
-            "Добавление этой сущности не поддерживается API"
-        )
+        raise ValueError("Добавление этой сущности не поддерживается API")
 
     def query(self, entity, uid=None):
-        """Получает записи через HTTP API."""
+        """Получает записи соответствующей сущности."""
         if entity == "session":
-            if uid is None:
-                raise ValueError("Для Session необходим uid")
-            return self._request(
-                "POST",
-                "/public/api/session/query",
-                params={"uid": uid},
-            )
+            return self.query_session(uid)
 
         if entity == "prompt":
-            if uid is None:
-                raise ValueError(
-                    "Для Prompt необходим session uid"
-                )
-            return self._request(
-                "POST",
-                f"/public/api/prompt/query/{uid}",
-            )
+            return self.query_prompt(uid)
 
         if entity == "feedback":
-            if uid is None:
-                raise ValueError(
-                    "Для Feedback необходим prompt uid"
-                )
-            return self._request(
-                "POST",
-                f"/public/api/feedback/query/{uid}",
-            )
+            return self.query_feedback(uid)
 
         if entity == "report":
-            return self._request(
-                "POST",
-                "/public/api/report/query",
-            )
+            return self.query_report()
 
         raise ValueError("Неизвестная сущность")
 
     def update(self, entity, uid, changes):
-        """Обновляет запись через HTTP API."""
+        """Обновляет запись соответствующей сущности."""
         if entity == "session":
-            path = "/public/api/session/update"
-        elif entity == "prompt":
-            path = "/public/api/prompt/update"
-        else:
-            raise ValueError(
-                "Обновление этой сущности не поддерживается API"
-            )
+            return self.update_session(uid, changes)
 
-        return self._request(
-            "POST",
-            path,
-            params={"uid": uid, **changes},
-        )
+        if entity == "prompt":
+            return self.update_prompt(uid, changes)
+
+        raise ValueError("Обновление этой сущности не поддерживается API")
 
     def prune(self, entity, uid):
-        """Удаляет запись через HTTP API."""
-        if entity not in {"session", "prompt"}:
-            raise ValueError(
-                "Удаление этой сущности не поддерживается API"
-            )
+        """Удаляет запись соответствующей сущности."""
+        if entity == "session":
+            return self.prune_session(uid)
 
-        return self._request(
-            "POST",
-            f"/public/api/{entity}/prune",
-            json={"uid": uid},
-        )
+        if entity == "prompt":
+            return self.prune_prompt(uid)
+
+        raise ValueError("Удаление этой сущности не поддерживается API")
