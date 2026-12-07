@@ -1,4 +1,3 @@
-
 """Модельное тестирование HTTP-клиента через Hypothesis."""
 
 import json

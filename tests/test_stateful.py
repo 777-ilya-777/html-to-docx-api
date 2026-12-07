@@ -1,4 +1,3 @@
-
 import json
 import tempfile
 from urllib.parse import urlencode
@@ -57,9 +56,7 @@ class SessionStateMachine(RuleBasedStateMachine):
         """Проверяет создание Session."""
         path = f"/public/api/session/add/{uid}"
         result = self.send("PUT", path, {"locale": locale})
-        expected = (
-            HTTP_CONFLICT if uid in self.sessions else HTTP_OK
-        )
+        expected = HTTP_CONFLICT if uid in self.sessions else HTTP_OK
         assert result["status"] == expected
         if expected == HTTP_OK:
             self.sessions[uid] = locale
@@ -72,9 +69,7 @@ class SessionStateMachine(RuleBasedStateMachine):
             "/public/api/session/query",
             {"uid": uid},
         )
-        expected = (
-            HTTP_OK if uid in self.sessions else HTTP_NOT_FOUND
-        )
+        expected = HTTP_OK if uid in self.sessions else HTTP_NOT_FOUND
         assert result["status"] == expected
         if expected == HTTP_OK:
             data = json.loads(result["body"])
@@ -91,9 +86,7 @@ class SessionStateMachine(RuleBasedStateMachine):
             "/public/api/session/update",
             {"uid": uid, "locale": locale},
         )
-        expected = (
-            HTTP_OK if uid in self.sessions else HTTP_NOT_FOUND
-        )
+        expected = HTTP_OK if uid in self.sessions else HTTP_NOT_FOUND
         assert result["status"] == expected
         if expected == HTTP_OK:
             self.sessions[uid] = locale
@@ -116,10 +109,7 @@ class SessionStateMachine(RuleBasedStateMachine):
     def stored_sessions_match_model(self):
         """Сравнивает записи хранилища с моделью."""
         records = api.storage.query("session")
-        actual = {
-            record.uid: record.locale
-            for record in records
-        }
+        actual = {record.uid: record.locale for record in records}
         assert actual == self.sessions
 
 

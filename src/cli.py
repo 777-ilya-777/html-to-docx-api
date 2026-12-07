@@ -1,4 +1,3 @@
-
 import argparse
 from html.parser import HTMLParser
 from pathlib import Path
@@ -114,9 +113,7 @@ class HTMLToDOCXParser(HTMLParser):
     def start_paragraph(self):
         """Создаёт абзац с соответствующим стилем."""
         if self.heading_level is not None:
-            self.paragraph = self.document.add_heading(
-                level=self.heading_level
-            )
+            self.paragraph = self.document.add_heading(level=self.heading_level)
         elif self.in_list_item and self.list_type in LIST_STYLES:
             self.paragraph = self.document.add_paragraph(
                 style=LIST_STYLES[self.list_type]

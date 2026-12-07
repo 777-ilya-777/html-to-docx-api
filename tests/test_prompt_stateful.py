@@ -23,11 +23,13 @@ HEADERS = {
 HTTP_OK = 200
 
 UIDS = st.integers(min_value=1, max_value=10)
-PARAMETERS = st.sampled_from([
-    "example1.html",
-    "example2.html",
-    "sample.html",
-])
+PARAMETERS = st.sampled_from(
+    [
+        "example1.html",
+        "example2.html",
+        "sample.html",
+    ]
+)
 
 
 class PromptStateMachine(RuleBasedStateMachine):
@@ -102,10 +104,7 @@ class PromptStateMachine(RuleBasedStateMachine):
         assert result["status"] == HTTP_OK
 
         actual = json.loads(result["body"])
-        actual_data = {
-            item["uid"]: item["parameter"]
-            for item in actual
-        }
+        actual_data = {item["uid"]: item["parameter"] for item in actual}
         expected_data = self.expected_prompts_for_session(session)
         assert actual_data == expected_data
 
@@ -143,10 +142,7 @@ class PromptStateMachine(RuleBasedStateMachine):
     def stored_prompts_match_model(self):
         """Сравнивает хранилище с ожидаемыми данными."""
         records = api.storage.query("prompt")
-        actual = {
-            item.uid: (item.session, item.parameter)
-            for item in records
-        }
+        actual = {item.uid: (item.session, item.parameter) for item in records}
         assert actual == self.prompts
 
 

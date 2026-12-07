@@ -1,4 +1,3 @@
-
 from dataclasses import asdict
 from pathlib import Path
 
@@ -104,10 +103,7 @@ class PonyStorage:
     def _to_dataclass(record, dataclass_model):
         """Преобразует ORM-запись в объект модели."""
         fields = dataclass_model.__dataclass_fields__
-        values = {
-            name: getattr(record, name)
-            for name in fields
-        }
+        values = {name: getattr(record, name) for name in fields}
         return dataclass_model(**values)
 
     @db_session

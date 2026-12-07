@@ -1,4 +1,3 @@
-
 """HTTP-клиент для взаимодействия с API."""
 
 from dataclasses import is_dataclass
@@ -31,8 +30,6 @@ class APIClient:
         response.raise_for_status()
         return response.json()
 
-    # SESSION
-
     def add_session(self, record):
         """Создаёт пользовательский сеанс."""
         return self._request(
@@ -64,8 +61,6 @@ class APIClient:
             "/public/api/session/prune",
             json={"uid": uid},
         )
-
-    # PROMPT
 
     def add_prompt(self, record):
         """Создаёт запрос на преобразование."""
@@ -102,8 +97,6 @@ class APIClient:
             json={"uid": uid},
         )
 
-    # FEEDBACK
-
     def query_feedback(self, prompt_uid):
         """Получает результаты обработки запроса."""
         return self._request(
@@ -111,16 +104,12 @@ class APIClient:
             f"/public/api/feedback/query/{prompt_uid}",
         )
 
-    # REPORT
-
     def query_report(self):
         """Получает общий отчёт."""
         return self._request(
             "POST",
             "/public/api/report/query",
         )
-
-    # ОБЩИЕ МЕТОДЫ СОВМЕСТИМОСТИ С STORAGE
 
     def add(self, entity, record):
         """Добавляет запись соответствующей сущности."""

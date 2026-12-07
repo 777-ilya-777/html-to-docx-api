@@ -1,4 +1,3 @@
-
 import pytest
 
 from src.pony_storage import PonyStorage

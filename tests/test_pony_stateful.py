@@ -1,4 +1,3 @@
-
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
@@ -55,15 +54,11 @@ class PonySessionMachine(RuleBasedStateMachine):
         """Проверяет изменение существующей записи."""
         if uid not in self.model:
             try:
-                self.storage.update(
-                    "session", uid, {"locale": locale}
-                )
+                self.storage.update("session", uid, {"locale": locale})
             except ValueError:
                 return
             raise AssertionError("Отсутствующая запись обновлена")
-        result = self.storage.update(
-            "session", uid, {"locale": locale}
-        )
+        result = self.storage.update("session", uid, {"locale": locale})
         expected = Session(
             uid,
             self.model[uid].datetime,
