@@ -112,7 +112,7 @@ def build_report():
 @app.put("/public/api/session/add/<uid:int>")
 def session_add(uid):
     """Создаёт запись Session."""
-    locale = request.query.get("locale")
+    locale = request.query.getunicode("locale")
 
     if not locale:
         raise HTTPResponse(status=400)
@@ -158,7 +158,7 @@ def session_query():
 def session_update():
     """Изменяет запись Session."""
     uid = get_uid()
-    locale = request.query.get("locale")
+    locale = request.query.getunicode("locale")
 
     if not locale:
         raise HTTPResponse(status=400)
@@ -175,7 +175,7 @@ def session_update():
 def prompt_add(uid):
     """Сохраняет задачу для асинхронного выполнения."""
     session_uid = get_query_int("session")
-    parameter = request.query.get("parameter")
+    parameter = request.query.getunicode("parameter")
     test_mode = request.query.get("test_mode", "0")
 
     if not parameter or test_mode not in {"0", "1"}:
@@ -225,7 +225,7 @@ def prompt_query(session):
 def prompt_update():
     """Изменяет параметр существующего Prompt."""
     uid = get_uid()
-    parameter = request.query.get("parameter")
+    parameter = request.query.getunicode("parameter")
 
     if not parameter:
         raise HTTPResponse(status=400)

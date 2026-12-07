@@ -301,40 +301,45 @@ python -m pytest tests/test_worker.py tests/test_worker_loop.py -v
 python -m pytest tests/test_config.py tests/test_logger.py -v
 ```
 
-На момент последней проверки успешно проходят 56 тестов.
+На момент последней проверки успешно проходят 103 теста.
 
 ## Покрытие кода
 
 ```powershell
 python -m coverage erase
-python -m coverage run --branch --source=src -m pytest -v
-python -m coverage report -m
+python -m coverage run -m pytest tests -q -W error
+python -m coverage combine
+python -m coverage report -m --fail-under=100
 ```
 
 Создание HTML-отчёта:
 
 ```powershell
 python -m coverage html
-Start-Process htmlcov/index.html
+Invoke-Item htmlcov/index.html
 ```
 
-Результаты последней проверки:
+Результаты итоговой проверки:
 
 | Модуль | Покрытие |
 |---|---:|
-| api.py | 99% |
-| cli.py | 0% |
-| client.py | 32% |
+| api.py | 100% |
+| cli.py | 100% |
+| client.py | 100% |
 | config.py | 100% |
 | logger.py | 100% |
 | models.py | 100% |
 | pony_storage.py | 100% |
-| storage.py | 97% |
-| worker.py | 96% |
-| Общее покрытие | 70% |
+| storage.py | 100% |
+| worker.py | 100% |
+| ws_server.py | 100% |
+| Общее покрытие | 100% |
 
-CLI запускается в отдельных процессах, выполнение которых
-не учитывается текущей конфигурацией Coverage.
+Успешно выполнено 103 автоматических теста.
+Покрыто 611 инструкций и 146 ветвей выполнения.
+Ошибки и предупреждения отсутствуют.
+
+Coverage учитывает выполнение дочерних процессов.
 
 ## Проверка качества кода
 
