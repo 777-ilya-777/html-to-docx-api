@@ -176,7 +176,7 @@ poll_interval = 5
 Журнал фонового процесса сохраняется в файле:
 
 ```text
-data/worker.log
+data/journal.log
 ```
 
 В журнал записываются:

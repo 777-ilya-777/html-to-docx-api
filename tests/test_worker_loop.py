@@ -11,6 +11,7 @@ POLL_INTERVAL = 5
 PROMPT_UID = 101
 CURRENT_TIMESTAMP = 100
 INITIAL_UPDATED = 0
+EXPECTED_PENDING_CALLS = 2
 
 
 def test_conversion_os_error(monkeypatch):
@@ -38,7 +39,8 @@ def test_worker_empty_queue(monkeypatch):
     with pytest.raises(KeyboardInterrupt):
         worker.run_worker(storage, POLL_INTERVAL)
 
-    pending.assert_called_once_with(storage, INITIAL_UPDATED)
+    assert pending.call_count == EXPECTED_PENDING_CALLS
+    pending.assert_called_with(storage, INITIAL_UPDATED)
     waiting.assert_called_once_with(POLL_INTERVAL)
 
 
@@ -47,7 +49,7 @@ def test_worker_processes_prompt(monkeypatch):
     storage = Mock()
     prompt = Mock(uid=PROMPT_UID)
 
-    pending = Mock(side_effect=[[prompt], []])
+    pending = Mock(side_effect=[[prompt], [], []])
     processing = Mock()
     waiting = Mock(side_effect=KeyboardInterrupt)
 
@@ -61,10 +63,7 @@ def test_worker_processes_prompt(monkeypatch):
 
     processing.assert_called_once_with(storage, prompt)
 
-    pending.assert_called_with(
-        storage,
-        CURRENT_TIMESTAMP - worker.TIMESTAMP_OVERLAP,
-    )
+    pending.assert_any_call(storage, CURRENT_TIMESTAMP)
 
     waiting.assert_called_once_with(POLL_INTERVAL)
 
@@ -108,3 +107,26 @@ def test_main_handles_error(monkeypatch, caplog):
         worker.main()
 
     assert "Worker failed" in caplog.text
+
+
+def test_worker_recovers_pending_prompt(monkeypatch):
+    """Проверяет обработку пропущенной по времени задачи."""
+    storage = Mock()
+    first = Mock()
+    second = Mock()
+    pending = Mock(side_effect=[[first], [], [second], [], []])
+    processing = Mock()
+    waiting = Mock(side_effect=KeyboardInterrupt)
+
+    monkeypatch.setattr(worker, "get_pending_prompts", pending)
+    monkeypatch.setattr(worker, "process_prompt", processing)
+    monkeypatch.setattr(worker, "sleep", waiting)
+    monkeypatch.setattr(worker, "time", lambda: CURRENT_TIMESTAMP)
+
+    with pytest.raises(KeyboardInterrupt):
+        worker.run_worker(storage, POLL_INTERVAL)
+
+    processing.assert_any_call(storage, first)
+    processing.assert_any_call(storage, second)
+    pending.assert_any_call(storage, CURRENT_TIMESTAMP)
+    waiting.assert_called_once_with(POLL_INTERVAL)

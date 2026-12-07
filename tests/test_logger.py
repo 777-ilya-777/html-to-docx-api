@@ -10,7 +10,7 @@ EXPECTED_HANDLERS = 2
 
 def test_configure_logging(tmp_path, monkeypatch):
     """Проверяет создание журнала и настройку обработчиков."""
-    path = tmp_path / "logs" / "worker.log"
+    path = tmp_path / "logs" / "journal.log"
     configure = Mock()
 
     monkeypatch.setattr(logger, "LOG_PATH", path)

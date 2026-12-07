@@ -15,7 +15,6 @@ INITIAL_UPDATED = 0
 SUCCESS_RETURN_CODE = 0
 MILLISECONDS_PER_SECOND = 1000
 CACHE_MISS = 0
-TIMESTAMP_OVERLAP = 1
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +100,7 @@ def process_prompt(storage, prompt):
     )
 
     storage.add("feedback", feedback)
+    logger.info("Feedback saved for prompt %s", prompt.uid)
     log_result(feedback)
 
 
@@ -112,19 +112,23 @@ def run_worker(storage, poll_interval):
     logger.info("Poll interval: %s seconds", poll_interval)
 
     while True:
-        started = int(time())
         prompts = get_pending_prompts(storage, updated)
+
+        if not prompts:
+            prompts = get_pending_prompts(storage, INITIAL_UPDATED)
 
         if not prompts:
             sleep(poll_interval)
             continue
+
+        started = int(time())
 
         logger.info("Found %s pending prompts", len(prompts))
 
         for prompt in prompts:
             process_prompt(storage, prompt)
 
-        updated = started - TIMESTAMP_OVERLAP
+        updated = started
 
 
 def main():

@@ -3,7 +3,7 @@
 import logging
 from pathlib import Path
 
-LOG_PATH = Path(__file__).resolve().parent.parent / "data" / "worker.log"
+LOG_PATH = Path(__file__).resolve().parent.parent / "data" / "journal.log"
 
 LOG_FORMAT = "%(asctime)s %(levelname)s %(message)s"
 
