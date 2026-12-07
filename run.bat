@@ -18,4 +18,5 @@ exit /b %errorlevel%
 :server
 start "HTML to DOCX API" "%PYTHON%" -m src.api
 start "HTML to DOCX Worker" "%PYTHON%" -m src.worker
+start "HTML to DOCX WebSocket" "%PYTHON%" -m src.ws_server
 exit /b 0

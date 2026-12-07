@@ -1,16 +1,27 @@
 """HTTP-клиент для взаимодействия с API."""
 
+import asyncio
+import json
 from dataclasses import is_dataclass
 
 import requests
+from websockets.asyncio.client import connect
+
+DEFAULT_WS_URL = "ws://127.0.0.1:8765"
+DEFAULT_TIMEOUT = 65
 
 
 class APIClient:
     """Клиент для работы с HTTP API."""
 
-    def __init__(self, base_url="http://127.0.0.1:8080"):
+    def __init__(
+        self,
+        base_url="http://127.0.0.1:8080",
+        ws_url=DEFAULT_WS_URL,
+    ):
         """Инициализирует HTTP-клиент."""
         self.base_url = base_url.rstrip("/")
+        self.ws_url = ws_url
         self.headers = {
             "Content-Type": "text/json",
             "Accept": "text/json",
@@ -29,6 +40,20 @@ class APIClient:
         )
         response.raise_for_status()
         return response.json()
+
+    async def execute_prompt(self, record, timeout=DEFAULT_TIMEOUT):
+        """Создаёт задачу и асинхронно возвращает результат."""
+        async with asyncio.timeout(timeout):
+            await asyncio.to_thread(self.add_prompt, record)
+
+            async with connect(self.ws_url) as websocket:
+                await websocket.send(str(record.uid))
+                result = json.loads(await websocket.recv())
+
+            if result["status"] == "timeout":
+                raise TimeoutError("Prompt execution timed out")
+
+            return result
 
     def add_session(self, record):
         """Создаёт пользовательский сеанс."""
